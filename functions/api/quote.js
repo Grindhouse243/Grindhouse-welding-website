@@ -3,7 +3,7 @@ export async function onRequestPost({request,env}) {
   const clean=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"";
   if(clean(b.website,200)) return Response.json({ok:true});
   const name=clean(b.name,100),phone=clean(b.phone,40),email=clean(b.email,160),location=clean(b.location,180),details=clean(b.details,5000);
-  if(!name||!phone||!details||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return Response.json({error:"Please complete the required fields with a valid email."},{status:400});
+  if(!name||!phone||!details||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return Response.json({error:"Please complete the required fields with a valid email."},{status:400});
   if(!env.DB||!env.RESEND_API_KEY||!env.FROM_EMAIL) return Response.json({error:"The online quote form is being connected. Please call (210) 789-5510 or email Grindhousewelding@gmail.com for now."},{status:503});
   await env.DB.prepare("INSERT INTO quotes (name,phone,email,location,details,created_at) VALUES (?,?,?,?,?,?)").bind(name,phone,email,location,details,new Date().toISOString()).run();
   const send=(to,subject,text)=>fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:`Bearer ${env.RESEND_API_KEY}`,"Content-Type":"application/json"},body:JSON.stringify({from:env.FROM_EMAIL,to:[to],subject,text})});
