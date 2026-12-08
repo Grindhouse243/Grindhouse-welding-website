@@ -67,7 +67,11 @@
 
 <script>
 async function api(url,opts={}){
-  const r=await fetch(url,opts);
+  const r=await fetch(url,{
+    ...opts,
+    credentials:"include",
+    cache:"no-store"
+  });
   if(!r.ok) throw Error(r.status===401?"Please sign in through Cloudflare Access.":(await r.text())||"Request failed");
   return r.json();
 }
